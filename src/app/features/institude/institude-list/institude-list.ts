@@ -110,10 +110,17 @@ export class InstitudeList  implements OnInit {
     ])
   );
 
+  // ---------------- SESSION STORAGE KEYS ----------------
+  private readonly STORAGE_KEY = 'institude_filters';
+
   // ---------------- INIT ----------------
   constructor(private dataService: Data) {}
 
   ngOnInit(): void {
+    // Load filters from session storage
+    this.loadFiltersFromSessionStorage();
+
+    // Fetch data from API
     this.dataService.getInstitutes().subscribe({
       next: (res: any) => {
         const institutes = res as InstitutesResponse;
@@ -126,30 +133,62 @@ export class InstitudeList  implements OnInit {
     });
   }
 
+  // ---------------- SESSION STORAGE METHODS ----------------
+  private loadFiltersFromSessionStorage(): void {
+    const storedFilters = sessionStorage.getItem(this.STORAGE_KEY);
+    if (storedFilters) {
+      try {
+        const filters = JSON.parse(storedFilters);
+        this.selectedCategory$.next(filters.category || '');
+        this.selectedBrand$.next(filters.brand || '');
+        this.search$.next(filters.search || '');
+        this.sort$.next(filters.sort || '');
+        this.pageIndex$.next(filters.pageIndex || 0);
+      } catch (error) {
+        console.error('Error loading filters from session storage:', error);
+      }
+    }
+  }
+
+  private saveFiltersToSessionStorage(): void {
+    const filters = {
+      category: this.selectedCategory$.value,
+      brand: this.selectedBrand$.value,
+      search: this.search$.value,
+      sort: this.sort$.value,
+      pageIndex: this.pageIndex$.value
+    };
+    sessionStorage.setItem(this.STORAGE_KEY, JSON.stringify(filters));
+  }
+
   // ---------------- HANDLERS ----------------
   onCategoryChange(value: string) {
     this.selectedCategory$.next(value);
     this.selectedBrand$.next('');
     this.resetPagination();
+    this.saveFiltersToSessionStorage();
   }
 
   onBrandChange(value: string) {
     this.selectedBrand$.next(value);
     this.resetPagination();
+    this.saveFiltersToSessionStorage();
   }
-
 
   onSearch(value: string) {
     this.search$.next(value);
     this.resetPagination();
+    this.saveFiltersToSessionStorage();
   }
 
   onSortChange(value: string) {
     this.sort$.next(value);
+    this.saveFiltersToSessionStorage();
   }
 
   onPageChange(event: PageEvent) {
     this.pageIndex$.next(event.pageIndex);
+    this.saveFiltersToSessionStorage();
   }
 
   clearFilters() {
@@ -158,6 +197,7 @@ export class InstitudeList  implements OnInit {
     this.search$.next('');
     this.sort$.next('');
     this.resetPagination();
+    sessionStorage.removeItem(this.STORAGE_KEY);
   }
 
   resetPagination() {

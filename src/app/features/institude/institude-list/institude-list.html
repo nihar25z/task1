@@ -11,6 +11,7 @@
     <!-- Category -->
     <mat-form-field>
       <mat-select placeholder="Category"
+                  [value]="selectedCategory$ | async"
                   (selectionChange)="onCategoryChange($event.value)">
         <mat-option value="">All</mat-option>
         <mat-option *ngFor="let c of categories$ | async" [value]="c">
@@ -22,6 +23,7 @@
     <!-- Brand -->
     <mat-form-field>
       <mat-select placeholder="Brand"
+                  [value]="selectedBrand$ | async"
                   (selectionChange)="onBrandChange($event.value)">
         <mat-option value="">All</mat-option>
         <mat-option *ngFor="let b of brands$ | async" [value]="b">
@@ -33,12 +35,14 @@
     <!-- Search -->
     <mat-form-field>
       <input matInput placeholder="Search"
+             [value]="search$ | async"
              (input)="onSearch($event.target.value)" />
     </mat-form-field>
 
     <!-- Sort -->
     <mat-form-field>
       <mat-select placeholder="Sort"
+                  [value]="sort$ | async"
                   (selectionChange)="onSortChange($event.value)">
         <mat-option value="">None</mat-option>
         <mat-option value="priceAsc">Price ↑</mat-option>
