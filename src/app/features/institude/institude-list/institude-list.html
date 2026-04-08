@@ -1,0 +1,92 @@
+<!-- LOADER -->
+<div *ngIf="loading" class="loader">
+  <mat-spinner></mat-spinner>
+</div>
+
+<div *ngIf="!loading">
+
+  <!-- FILTERS -->
+  <div class="filters">
+
+    <!-- Category -->
+    <mat-form-field>
+      <mat-select placeholder="Category"
+                  (selectionChange)="onCategoryChange($event.value)">
+        <mat-option value="">All</mat-option>
+        <mat-option *ngFor="let c of categories$ | async" [value]="c">
+          {{ c }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Brand -->
+    <mat-form-field>
+      <mat-select placeholder="Brand"
+                  (selectionChange)="onBrandChange($event.value)">
+        <mat-option value="">All</mat-option>
+        <mat-option *ngFor="let b of brands$ | async" [value]="b">
+          {{ b }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Search -->
+    <mat-form-field>
+      <input matInput placeholder="Search"
+             (input)="onSearch($event.target.value)" />
+    </mat-form-field>
+
+    <!-- Sort -->
+    <mat-form-field>
+      <mat-select placeholder="Sort"
+                  (selectionChange)="onSortChange($event.value)">
+        <mat-option value="">None</mat-option>
+        <mat-option value="priceAsc">Price ↑</mat-option>
+        <mat-option value="priceDesc">Price ↓</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Clear -->
+    <button mat-raised-button color="warn" (click)="clearFilters()">
+      Clear Filters
+    </button>
+
+  </div>
+
+  <!-- CARDS -->
+  <ng-container *ngIf="paginatedProducts$ | async as products">
+
+    <div *ngIf="products.length; else noData" class="grid">
+
+      <mat-card *ngFor="let item of products" class="card">
+        <img mat-card-image [src]="item.thumbnail" />
+
+        <mat-card-title>{{ item.title }}</mat-card-title>
+
+        <mat-card-content>
+          <p><strong>Category:</strong> {{ item.category }}</p>
+          <p><strong>Brand:</strong> {{ item.brand }}</p>
+          <p><strong>Price:</strong> ₹ {{ item.price }}</p>
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+
+  </ng-container>
+
+  <!-- NO DATA -->
+  <ng-template #noData>
+    <div class="no-data">
+      <p>No data found</p>
+    </div>
+  </ng-template>
+
+  <!-- PAGINATOR -->
+  <mat-paginator
+    [length]="(filteredProducts$ | async)?.length || 0"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="[6, 12, 24]"
+    (page)="onPageChange($event)">
+  </mat-paginator>
+
+</div>
